@@ -271,7 +271,7 @@ fn sniff_and_unwrap(instance: &[u8]) -> Result<(SchemaKind, Vec<u8>), Error> {
             .map_err(|e| Error::Malformed(format!("xml error: {e}")))?;
         match event {
             Event::Start(start) => {
-                let root = String::from_utf8_lossy(start.local_name().as_ref()).into_owned();
+                let root = start.local_name().into_inner().to_owned();
                 if in_envelope {
                     // Inner message root: pos_before_read is the element's
                     // start offset; the span walker gives the matching

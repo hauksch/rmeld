@@ -11,7 +11,7 @@
 
 use quick_xml::NsReader;
 use quick_xml::events::{BytesStart, Event};
-use quick_xml::name::ResolveResult;
+use quick_xml::name::{Namespace, ResolveResult};
 
 use crate::classification::{
     Anschrift, Classification, Ergebnis, FaultSource, PersonName, Rejection, RejectionSource,
@@ -46,9 +46,7 @@ impl Message {
                 .read_resolved_event()
                 .map_err(|e| Error::Malformed(format!("xml error: {e}")))?;
             let ns: String = match &resolved {
-                ResolveResult::Bound(uri) => std::str::from_utf8(uri.as_ref())
-                    .map_err(|e| Error::Malformed(format!("namespace not UTF-8: {e}")))?
-                    .to_string(),
+                ResolveResult::Bound(Namespace(ns)) => ns.to_string(),
                 ResolveResult::Unbound => String::new(),
                 ResolveResult::Unknown(prefix) => {
                     return Err(Error::Malformed(format!(
@@ -325,7 +323,7 @@ struct PathReader<'a, 'b> {
 }
 
 fn local_name(start: &BytesStart<'_>) -> String {
-    String::from_utf8_lossy(start.local_name().as_ref()).into_owned()
+    start.local_name().into_inner().to_owned()
 }
 
 impl<'a, 'b> PathReader<'a, 'b> {
@@ -431,18 +429,12 @@ fn element_text(
             .map_err(|e| Error::Malformed(format!("xml error in {context}: {e}")))?;
         match event {
             Event::Text(t) => {
-                let decoded =
-                    pr.reader.decoder().decode(&t).map_err(|e| {
-                        Error::Malformed(format!("text decoding in {context}: {e}"))
-                    })?;
-                out.push_str(&decoded);
+                // Without the `encoding` feature the parser is UTF-8-only,
+                // and xMeld is UTF-8 by definition.
+                out.push_str(&t);
             }
             Event::CData(t) => {
-                let decoded =
-                    pr.reader.decoder().decode(&t).map_err(|e| {
-                        Error::Malformed(format!("cdata decoding in {context}: {e}"))
-                    })?;
-                out.push_str(&decoded);
+                out.push_str(&t);
             }
             Event::End(_) => return Ok(out.trim().to_string()),
             Event::Start(_) | Event::Empty(_) => {

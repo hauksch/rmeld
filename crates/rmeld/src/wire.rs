@@ -103,7 +103,7 @@ pub fn write_text_element(
     use quick_xml::events::BytesEnd;
     writer.write_event(Event::Start(start.clone()))?;
     writer.write_event(Event::Text(BytesText::new(text)))?;
-    let end_name = String::from_utf8_lossy(start.name().as_ref()).into_owned();
+    let end_name = start.name().as_ref().to_owned();
     writer.write_event(Event::End(BytesEnd::new(end_name)))?;
     Ok(())
 }
@@ -131,7 +131,7 @@ pub fn write_code_element(
 ) -> Result<(), crate::Error> {
     writer.write_event(Event::Start(wrapper.clone()))?;
     write_text_element(writer, u("code"), code)?;
-    let end_name = String::from_utf8_lossy(wrapper.name().as_ref()).into_owned();
+    let end_name = wrapper.name().as_ref().to_owned();
     writer.write_event(Event::End(quick_xml::events::BytesEnd::new(end_name)))?;
     Ok(())
 }

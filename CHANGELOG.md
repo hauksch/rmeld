@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — maintenance (2026-12-11)
+
+- quick-xml 0.41 → 0.42: the deliberate migration deferred when
+  Dependabot first proposed it. 0.42's namespace resolver yields
+  `Namespace(&str)` newtypes, `local_name()` returns a `LocalName`
+  wrapper, and without the `encoding` feature text events are UTF-8
+  `&str` (xMeld is UTF-8 by definition — the `decoder()` indirection is
+  gone). 43 tests, clippy and cargo-deny green unchanged.
+- serde_json 1.0.157 / serde 1.0.230: three new serde_json RustSec
+  advisories (RUSTSEC-2026-0649/-0650/-0659) plus four upstream-yanked
+  releases cleared from the lockfile.
+
 ## Unreleased — phase 3 (XTA envelope)
 
 - `rmeld create` emits the transport file in the de-facto envelope
